@@ -452,16 +452,20 @@ export class CoreScene {
     const goalY = staged ? state.stageY * viewport.height : layout.y * viewport.height;
     const goalScale = staged ? (state.stageH * viewport.height) / (EXTENT[form] ?? 4.4) : layout.scale * baseScale;
     const follow = staged ? 16 : 2.4;
-    v.x = step(v.x, goalX, follow);
-    v.y = step(v.y, goalY, follow);
-    v.scale = step(v.scale, goalScale, 2.6);
+    // Phones/tablets, text-only section: fade out where it is instead of gliding to a corner.
+    const fadingAway = compact && !staged && layout.opacity === 0;
+    if (!fadingAway) {
+      v.x = step(v.x, goalX, follow);
+      v.y = step(v.y, goalY, follow);
+      v.scale = step(v.scale, goalScale, 2.6);
+    }
     v.core = step(v.core, layout.core, 3);
     v.coreX = step(v.coreX, layout.coreX, 3);
     v.coreY = step(v.coreY, layout.coreY, 3);
     v.orbit = step(v.orbit, layout.orbit, 3);
     v.emblem = step(v.emblem, layout.emblem, 3.2);
     const goalOpacity = state.section === "hero" ? layout.opacity : staged ? 1 : layout.opacity;
-    v.opacity = reduced ? goalOpacity : damp(v.opacity, goalOpacity, 2, dt);
+    v.opacity = reduced ? goalOpacity : damp(v.opacity, goalOpacity, fadingAway ? 7 : 2, dt);
     v.accentMix = step(v.accentMix, form === "knot" ? 1 : 0, 2.5);
     v.links = step(v.links, form === "constellation" ? 1 : 0, 3);
 
