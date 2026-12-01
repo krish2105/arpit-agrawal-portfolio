@@ -1,26 +1,299 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ── Theme tokens ─────────────────────────────────────────────────────────
+   Light "Highlighter" is the default; dark "Graphite lime" shares the accent.
+   Components read only these semantic tokens, never raw hex. */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f6f1;
+  --surface: #ffffff;
+  --surface-2: #eeeee7;
+  --ink: #111214;
+  --ink-2: #33363c;
+  --muted: #5a5e66;
+  --line: rgb(17 18 20 / 0.12);
+  --line-strong: rgb(17 18 20 / 0.28);
+  --grid: rgb(17 18 20 / 0.045);
+  --lime: #d2ff3d;
+  --on-lime: #111214;
+  --violet: #5b4bf0;
+  --warm: #f1e6d3;
+  --gold: #9a6a16;
+  --header-bg: rgb(246 246 241 / 0.78);
+  --grain-opacity: 0.05;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181a1f;
+  --ink: #e8e6e1;
+  --ink-2: #c4c2bd;
+  --muted: #8f949c;
+  --line: rgb(255 255 255 / 0.1);
+  --line-strong: rgb(255 255 255 / 0.26);
+  --grid: rgb(255 255 255 / 0.035);
+  --lime: #c6f432;
+  --on-lime: #0a0b0d;
+  --violet: #8b7cff;
+  --warm: #1c150e;
+  --gold: #e3b65c;
+  --header-bg: rgb(10 11 13 / 0.72);
+  --grain-opacity: 0.06;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-lime: var(--lime);
+  --color-on-lime: var(--on-lime);
+  --color-violet: var(--violet);
+  --color-warm: var(--warm);
+  --color-gold: var(--gold);
+
+  --font-display: var(--font-bricolage);
+  --font-sans: var(--font-geist);
   --font-mono: var(--font-geist-mono);
+
+  --text-hero: clamp(2.45rem, 1.3rem + 3.3vw, 4.7rem);
+  --text-hero--line-height: 1.02;
+  --text-title: clamp(2rem, 1.2rem + 2.6vw, 3.6rem);
+  --text-title--line-height: 1.04;
+  --text-lead: clamp(1.35rem, 1rem + 1.1vw, 2rem);
+  --text-lead--line-height: 1.22;
+  --text-label: 0.72rem;
+  --text-label--line-height: 1.4;
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ── Base ─────────────────────────────────────────────────────────────── */
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+  transition:
+    background-color 0.45s var(--ease-out-quint),
+    color 0.45s var(--ease-out-quint);
+}
+
+/* Subtle film grain for depth; static, decorative and very low cost. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: var(--lime);
+  color: var(--on-lime);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 6px;
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--lime) 75%, transparent);
+}
+
+[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+/* Reduced motion: chosen by the OS default or the header toggle (see preferences.ts). */
+[data-motion="reduce"] *,
+[data-motion="reduce"] *::before,
+[data-motion="reduce"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ── Utilities ────────────────────────────────────────────────────────── */
+@utility shell {
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 0.4rem + 2.6vw, 2.5rem);
+}
+
+@utility marker {
+  background: var(--lime);
+  color: var(--on-lime);
+  border-radius: 0.18em;
+  padding-inline: 0.12em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+@utility eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: var(--text-label);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+@utility label-mono {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: var(--text-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+@utility grid-paper {
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 2.25rem 2.25rem;
+}
+
+@utility link-underline {
+  background-image: linear-gradient(var(--lime), var(--lime));
+  background-size: 100% 2px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.35s var(--ease-out-quint);
+  padding-bottom: 1px;
+  &:hover {
+    background-size: 100% 100%;
+    color: var(--on-lime);
+  }
+}
+
+/* Entrance reveals (see components/ui/reveal-observer.tsx) */
+[data-reveal="pending"] {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+}
+@media print {
+  [data-reveal="pending"] {
+    opacity: 1;
+    transform: none;
+  }
+}
+[data-reveal="in"] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.8s var(--ease-out-quint) var(--reveal-delay, 0ms),
+    transform 0.8s var(--ease-out-quint) var(--reveal-delay, 0ms);
+}
+
+/* Hero headline: words rise from a mask on first paint (CSS only, no JS needed). */
+@keyframes word-rise {
+  from {
+    transform: translate3d(0, 105%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+.word-mask {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.word-mask > span {
+  display: inline-block;
+  animation: word-rise 0.9s var(--ease-out-quint) both;
+  animation-delay: calc(var(--i, 0) * 55ms + 120ms);
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.fade-up {
+  animation: fade-up 0.9s var(--ease-out-quint) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Static emblem poster: shown while WebGL loads, kept if it never does. It fades out as the
+   3D emblem grows in on the first frames. */
+.core-fallback {
+  transition: opacity 0.9s var(--ease-out-quint) 0.1s;
+}
+[data-scene="ready"] .core-fallback {
+  opacity: 0;
+}
+
+@keyframes scroll-cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  45% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  55% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+.scroll-cue-line {
+  animation: scroll-cue 2.4s var(--ease-out-quint) infinite;
+}
+
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 0.7rem 1rem;
+  border-radius: 999px;
+  font-weight: 500;
+}
+.skip-link:focus-visible {
+  transform: none;
 }
