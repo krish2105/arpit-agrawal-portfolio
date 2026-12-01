@@ -43,12 +43,14 @@ npm run dev          # http://localhost:3000
 | `npm run build` / `npm start` | Production build, then serve it |
 | `npm run lint` | ESLint (Next core-web-vitals, TypeScript and React Compiler rules) |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm run test:e2e` | Playwright end-to-end tests on desktop and mobile (builds are served with `next start`, so run `npm run build` first) |
+| `npm run test:e2e` | Playwright end-to-end tests on Chrome (desktop, Pixel 7) and WebKit/Safari (desktop, iPhone 15). Builds are served with `next start`, so run `npm run build` first |
+| `npm run test:devices` | 3D checks on 12 phone and tablet profiles (iPhone SE to 15 Pro Max, landscape, iPad Mini, Pixel, Galaxy, Moto). Reads the rendered WebGL pixels back and asserts the particles are drawn and centred on their layout slot. Set `DEVICE_SHOTS=<dir>` to also save screenshots |
 | `npm run test:visual` | Opt-in full-page screenshots at 360, 430, 768, 1280 and 1920 px in both themes, written to `test-results/visual` |
-| `npm run check` | Lint, typecheck, build and e2e in sequence |
+| `npm run check` | Lint, typecheck, build, e2e and device checks in sequence |
 
-The tests use the installed Google Chrome (`channel: "chrome"`). To use Playwright's own
-browsers instead, run `npx playwright install chromium` and set `E2E_CHANNEL=""`.
+Chromium runs use the installed Google Chrome (`channel: "chrome"`); WebKit runs need
+`npx playwright install webkit` once. To use Playwright's own Chromium instead, run
+`npx playwright install chromium` and set `E2E_CHANNEL=""`.
 
 ## Editing content
 
@@ -120,14 +122,15 @@ SceneLoader ── WebGL check, idle ──► PortfolioCanvas (next/dynamic, ss
 | --- | --- |
 | `npm run lint` / `npm run typecheck` | Clean, with no rules disabled |
 | `npm run build` | Passes; every route is prerendered static |
-| Playwright e2e | 32 passed on desktop (1440×900) and mobile (Pixel 7) Chrome; 4 skipped by design (desktop-only or mobile-only checks) |
+| Playwright e2e | 64 passed across Chrome desktop, Pixel 7, Safari (WebKit) desktop and iPhone 15; 8 skipped by design (desktop-only or mobile-only checks); stable over 3 consecutive runs |
+| Device 3D checks | 12 of 12 profiles pass: particles render and are centred on their stage in the hero, About, Toolkit and Beyond code, with no horizontal overflow and no runtime errors |
 | axe (WCAG 2.2 AA tags) | No serious or critical violations: home in light and dark, plus a case study |
 | Visual QA | 360 / 430 / 768 / 1280 / 1920 px in both themes; no horizontal overflow |
 | Local performance | LCP ≈ 0.1 s and CLS 0 across a full scroll; about 60 fps in the hero on desktop and mobile emulation on an Apple M-series laptop with no throttling; initial JS 191 KB gzipped, plus the lazily loaded 3D chunk (about 242 KB gzipped) |
 
-The local performance numbers are not field data. Measure on real mid-range phones after
-deploying. WebKit (Safari) was not tested because the Playwright WebKit build is not installed
-on this machine.
+The local performance numbers are not field data, and device profiles are emulated on a laptop
+(real WebKit and Chrome engines, but not real phone GPUs). Measure on real mid-range phones
+after deploying.
 
 ## Deploying
 

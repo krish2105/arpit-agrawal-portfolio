@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test e2e/portfolio.spec.ts",
     "test:visual": "VISUAL=1 playwright test e2e/visual.spec.ts --project=desktop",
-    "check": "npm run lint && npm run typecheck && npm run build && npm run test:e2e"
+    "check": "npm run lint && npm run typecheck && npm run build && npm run test:e2e && npm run test:devices",
+    "test:devices": "playwright test e2e/devices.spec.ts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

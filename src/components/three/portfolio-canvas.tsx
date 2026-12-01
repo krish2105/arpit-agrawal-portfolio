@@ -24,6 +24,8 @@ export default function PortfolioCanvas({ onContextLost }: Props) {
   const narrow = particleCount < 4000;
   const maxDpr = narrow ? 1.25 : 1.6;
   const [dpr, setDpr] = useState(maxDpr);
+  // E2E tests set window.__AA_TEST__ so they can read rendered pixels back from the canvas.
+  const [readable] = useState(() => (window as Window & { __AA_TEST__?: boolean }).__AA_TEST__ === true);
 
   useEffect(() => sceneStore.subscribe((s) => setReduced(s.reducedMotion)), []);
 
@@ -33,7 +35,7 @@ export default function PortfolioCanvas({ onContextLost }: Props) {
       flat
       frameloop={reduced ? "demand" : "always"}
       camera={{ position: [0, 0, 9], fov: 35, near: 0.1, far: 50 }}
-      gl={{ antialias: !narrow, alpha: true, powerPreference: "high-performance" }}
+      gl={{ antialias: !narrow, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: readable }}
       onCreated={({ gl }) => {
         gl.setClearColor(0x000000, 0);
         gl.domElement.addEventListener("webglcontextlost", (event) => {

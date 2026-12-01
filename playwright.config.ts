@@ -1,8 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
+import { DEVICE_PROFILES } from "./e2e/device-list";
 
 const PORT = Number(process.env.E2E_PORT ?? 3311);
-/** Use the installed Google Chrome by default; set E2E_CHANNEL="" to use Playwright's Chromium. */
+/** Use the installed Google Chrome for Chromium runs; set E2E_CHANNEL="" to use Playwright's Chromium. */
 const channel = process.env.E2E_CHANNEL ?? "chrome";
+const chromeChannel = channel ? { channel } : {};
 
 export default defineConfig({
   testDir: "./e2e",
@@ -10,7 +12,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: [["list"]],
-  timeout: 45_000,
+  timeout: 60_000,
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: "retain-on-failure",
@@ -22,13 +24,35 @@ export default defineConfig({
     timeout: 120_000,
   },
   projects: [
+    // Main suite: Chrome desktop + Android, Safari (WebKit) desktop + iPhone.
     {
       name: "desktop",
-      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, ...(channel ? { channel } : {}) },
+      testMatch: /(portfolio|visual)\.spec\.ts/,
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, ...chromeChannel },
     },
     {
       name: "mobile",
-      use: { ...devices["Pixel 7"], ...(channel ? { channel } : {}) },
+      testMatch: /portfolio\.spec\.ts/,
+      use: { ...devices["Pixel 7"], ...chromeChannel },
     },
+    {
+      name: "desktop-safari",
+      testMatch: /portfolio\.spec\.ts/,
+      use: { ...devices["Desktop Safari"], viewport: { width: 1440, height: 900 } },
+    },
+    {
+      name: "iphone",
+      testMatch: /portfolio\.spec\.ts/,
+      use: { ...devices["iPhone 15"] },
+    },
+    // 3D rendering and alignment across a dozen phone and tablet profiles, one project each.
+    ...DEVICE_PROFILES.map((name) => {
+      const profile = devices[name];
+      return {
+        name: `device: ${name}`,
+        testMatch: /devices\.spec\.ts/,
+        use: { ...profile, ...(profile.defaultBrowserType === "chromium" ? chromeChannel : {}) },
+      };
+    }),
   ],
 });

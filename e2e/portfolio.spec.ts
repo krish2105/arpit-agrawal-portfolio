@@ -9,14 +9,24 @@ const PROJECTS = [
   { slug: "kosa-ki-kala", title: "Kosa Ki Kala" },
 ];
 
+/**
+ * WebKit reports a Next.js RSC prefetch that was cancelled because the test navigated away as
+ * "…?_rsc=… due to access control checks". It is not an application error (Chrome stays silent
+ * for the same cancelled request), so only that exact signature is ignored.
+ */
+const CANCELLED_PREFETCH = /_rsc=.*due to access control checks/;
+
 function collectErrors(page: Page) {
   const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
+  page.on("pageerror", (error) => {
+    if (CANCELLED_PREFETCH.test(error.message)) return;
+    errors.push(`pageerror: ${error.message}`);
+  });
   page.on("console", (message) => {
     if (message.type() !== "error") return;
     const text = message.text();
     // Headless GPU noise from the browser itself, not from the page.
-    if (/GPU stall|GL Driver Message|swiftshader/i.test(text)) return;
+    if (/GPU stall|GL Driver Message|swiftshader/i.test(text) || CANCELLED_PREFETCH.test(text)) return;
     errors.push(`console: ${text}`);
   });
   return errors;
@@ -142,16 +152,18 @@ test.describe("home page", () => {
     expect(unsafe).toEqual([]);
   });
 
-  test("keyboard: skip link, focus order and visible focus", async ({ page }) => {
+  test("keyboard: skip link, focus order and visible focus", async ({ page, browserName }) => {
     test.skip(isMobile(page), "Keyboard flow tested on desktop");
+    // macOS Safari only tabs to links with Option+Tab (its default "Press Tab to highlight" is off).
+    const tab = browserName === "webkit" ? "Alt+Tab" : "Tab";
     await page.goto("/");
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tab);
     const skip = page.getByRole("link", { name: "Skip to content" });
     await expect(skip).toBeFocused();
     await expect(skip).toBeInViewport();
     await page.keyboard.press("Enter");
     await expect(page.locator("#main")).toBeFocused();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tab);
     const focused = page.locator(":focus");
     await expect(focused).toBeVisible();
     const outline = await focused.evaluate((el) => getComputedStyle(el).outlineStyle);
