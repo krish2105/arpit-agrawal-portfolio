@@ -108,7 +108,8 @@ SceneLoader ── WebGL check, idle ──► PortfolioCanvas (next/dynamic, ss
   the brand lime stays true.
 - **Desktop**: the scene acts as a fixed stage in the right column while content scrolls on
   the left. **Small screens**: sections can include an empty `[data-stage]` element, and the
-  form attaches to it so it scrolls with the layout; elsewhere it is a faint ambient form.
+  form attaches to it so it scrolls with the layout (hero, About, Toolkit, Beyond code); in
+  text-only sections the scene fades out in place, so nothing ever sits behind the copy.
 - **Performance**: DPR capped at 1.6 (1.25 on phones), particle count tied to device (9,000 /
   6,000 / 3,600; the stipple portrait needs the density), drei `PerformanceMonitor` drops DPR under load, the morph loop goes idle once
   settled, and the render loop switches to on-demand when motion is reduced.
