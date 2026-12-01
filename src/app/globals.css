@@ -79,6 +79,22 @@
 html {
   background: var(--bg);
   -webkit-text-size-adjust: 100%;
+  /* Phones paint a translucent grey box over anything tapped (very visible on the light theme).
+     Turn it off site-wide; :active feedback below replaces it. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Touch press feedback in place of the browser's grey tap flash. In the base layer so
+   component utilities (transitions, transforms) still take precedence. */
+@layer base {
+  @media (hover: none) {
+    button:active {
+      transform: scale(0.97);
+    }
+    a:active {
+      opacity: 0.7;
+    }
+  }
 }
 
 body {
@@ -190,9 +206,12 @@ html.lenis body {
   background-repeat: no-repeat;
   transition: background-size 0.35s var(--ease-out-quint);
   padding-bottom: 1px;
-  &:hover {
-    background-size: 100% 100%;
-    color: var(--on-lime);
+  /* Hover fill only on devices that really hover, so it never sticks after a tap. */
+  @media (hover: hover) {
+    &:hover {
+      background-size: 100% 100%;
+      color: var(--on-lime);
+    }
   }
 }
 

@@ -184,6 +184,53 @@ test.describe("home page", () => {
     await expect(page.getByTestId("beyond-ball")).toHaveAttribute("aria-pressed", "false");
   });
 
+  test("touch: no grey tap flash and nothing stays grey after tapping (light theme)", async ({ page }) => {
+    test.skip(!isMobile(page), "Touch devices only");
+    await page.addInitScript(() => window.localStorage.setItem("aa-theme-v2", "light"));
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+
+    // 1. Phones paint a grey box over tapped elements unless the page turns it off. Emulators don't
+    //    draw it, so assert the site-wide rule that disables it is present and inherited.
+    const tapHighlight = await page.evaluate(() => {
+      const rules = [...document.styleSheets].flatMap((sheet) => {
+        try {
+          return [...sheet.cssRules];
+        } catch {
+          return [];
+        }
+      });
+      const rule = rules.find(
+        (r) => r instanceof CSSStyleRule && r.selectorText === "html" && r.style.getPropertyValue("-webkit-tap-highlight-color"),
+      ) as CSSStyleRule | undefined;
+      const button = document.querySelector("[data-testid=theme-toggle]")!;
+      return {
+        declared: rule?.style.getPropertyValue("-webkit-tap-highlight-color") ?? null,
+        onButton: getComputedStyle(button).getPropertyValue("-webkit-tap-highlight-color"),
+      };
+    });
+    expect(tapHighlight.declared, "html declares a transparent tap highlight").toMatch(/transparent|rgba\(0, 0, 0, 0\)/);
+    expect(tapHighlight.onButton).toMatch(/transparent|rgba\(0, 0, 0, 0\)/);
+
+    // 2. Tapping controls never leaves them, or the page, grey (no sticky hover colours).
+    const GREYS = ["rgb(238, 238, 231)", "rgb(24, 26, 31)"]; // --surface-2 in light / dark
+    const controls = [
+      page.getByTestId("menu-button"),
+      page.getByRole("link", { name: /Download résumé/ }).first(),
+      page.getByTestId("skill-group-web"),
+      page.getByTestId("beyond-cube"),
+    ];
+    for (const control of controls) {
+      await control.scrollIntoViewIfNeeded();
+      await control.tap();
+      await page.waitForTimeout(350);
+      const background = await control.evaluate((el) => getComputedStyle(el).backgroundColor);
+      expect(GREYS, `background after tap: ${background}`).not.toContain(background);
+      if ((await page.getByRole("dialog", { name: "Site menu" }).count()) > 0) await page.keyboard.press("Escape");
+    }
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(246, 246, 241)");
+  });
+
   test("lands on dark, even for visitors who saved light before the default changed", async ({ page }) => {
     await page.addInitScript(() => window.localStorage.setItem("aa-theme", "light"));
     await page.goto("/");
