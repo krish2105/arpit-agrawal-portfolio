@@ -5,6 +5,8 @@ const PORT = Number(process.env.E2E_PORT ?? 3311);
 /** Use the installed Google Chrome for Chromium runs; set E2E_CHANNEL="" to use Playwright's Chromium. */
 const channel = process.env.E2E_CHANNEL ?? "chrome";
 const chromeChannel = channel ? { channel } : {};
+/** Set E2E_BASE_URL (e.g. the Vercel URL) to test a deployed site instead of a local build. */
+const remote = process.env.E2E_BASE_URL;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -14,15 +16,17 @@ export default defineConfig({
   reporter: [["list"]],
   timeout: 60_000,
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: remote ?? `http://localhost:${PORT}`,
     trace: "retain-on-failure",
   },
-  webServer: {
-    command: `npm run start -- -p ${PORT}`,
-    url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: remote
+    ? undefined
+    : {
+        command: `npm run start -- -p ${PORT}`,
+        url: `http://localhost:${PORT}`,
+        reuseExistingServer: !process.env.CI,
+        timeout: 120_000,
+      },
   projects: [
     // Main suite: Chrome desktop + Android, Safari (WebKit) desktop + iPhone.
     {

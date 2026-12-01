@@ -1,5 +1,7 @@
 # Arpit Agrawal — 3D portfolio
 
+**Live:** https://arpit-agrawal-portfolio.vercel.app · **Repo:** https://github.com/krish2105/arpit-agrawal-portfolio
+
 A single-page portfolio with three case-study pages, built around **the Intelligence Core**: one
 procedural WebGL scene that changes as you scroll. The hero shows an emblem: a modest faceted
 core on a lime disc, with orbit rings passing in front of and behind it. Further down, the
@@ -134,14 +136,28 @@ after deploying.
 
 ## Deploying
 
-The site is a standard Next.js app. On Vercel, import the repository and set
-`NEXT_PUBLIC_SITE_URL`. On any Node host, run `npm run build && npm start`. Cache Components
-needs the Node.js runtime.
+The site is deployed on Vercel as the project `arpit-agrawal-portfolio`, connected to the GitHub
+repository: **every push to `main` deploys to production automatically**, and other branches
+get preview URLs. `NEXT_PUBLIC_SITE_URL` is set to `https://arpit-agrawal-portfolio.vercel.app`
+for production, so canonical URLs, the sitemap and social images use it. If you add a custom
+domain, update that variable and redeploy.
+
+`.vercelignore` keeps local working files (the original résumé, master prompts, `.claude/`,
+`.env*`) out of any CLI upload.
+
+To test a deployed site instead of a local build:
+
+```bash
+E2E_BASE_URL=https://arpit-agrawal-portfolio.vercel.app npx playwright test
+```
+
+On any other Node host, run `npm run build && npm start`. Cache Components needs the Node.js
+runtime.
 
 ## Still needed from Arpit
 
-- The production domain, for canonical URLs and the sitemap.
-- Optionally, a résumé PDF without the phone number.
+- Optionally, a custom domain (the site currently lives at `arpit-agrawal-portfolio.vercel.app`).
+- Note: the published résumé PDF includes Arpit's phone number (kept by decision).
 - Real screenshots of PartProof, Sanad or Kosa Ki Kala, if he wants them to replace the
   abstract visuals.
 - The Kosa Ki Kala live URL and confirmation of the cart/checkout flows (not claimed on the
