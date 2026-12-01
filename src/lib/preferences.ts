@@ -32,9 +32,14 @@ export function readTheme(): Theme {
 }
 
 export function writeTheme(theme: Theme) {
-  document.documentElement.dataset.theme = theme;
+  const root = document.documentElement;
+  // Suspend transitions while the colour tokens flip, so nothing fades through grey.
+  root.dataset.themeSwitching = "";
+  root.dataset.theme = theme;
+  void getComputedStyle(root).backgroundColor; // apply the new colours with transitions off
   safeSet(THEME_KEY, theme);
   window.dispatchEvent(new CustomEvent("aa:preferences"));
+  requestAnimationFrame(() => requestAnimationFrame(() => delete root.dataset.themeSwitching));
 }
 
 export function readMotion(): MotionPref {

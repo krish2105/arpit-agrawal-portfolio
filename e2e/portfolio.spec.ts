@@ -231,6 +231,35 @@ test.describe("home page", () => {
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(246, 246, 241)");
   });
 
+  test("switching theme never passes through grey (no colour fade)", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    // Sample the page background and text colour on every frame for 700 ms after tapping/clicking.
+    await page.evaluate(() => {
+      const w = window as Window & { __themeSamples?: string[] };
+      w.__themeSamples = [];
+      const start = performance.now();
+      const sample = () => {
+        const body = getComputedStyle(document.body);
+        w.__themeSamples!.push(`${body.backgroundColor}|${body.color}`);
+        if (performance.now() - start < 700) requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+    });
+    const toggle = page.getByTestId("theme-toggle");
+    if (isMobile(page)) await toggle.tap();
+    else await toggle.click();
+    await page.waitForTimeout(800);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    const samples = await page.evaluate(() => (window as Window & { __themeSamples?: string[] }).__themeSamples ?? []);
+    const allowed = new Set([
+      "rgb(10, 11, 13)|rgb(232, 230, 225)", // dark: background | ink
+      "rgb(246, 246, 241)|rgb(17, 18, 20)", // light: background | ink
+    ]);
+    const inBetween = [...new Set(samples.filter((s) => !allowed.has(s)))];
+    expect(inBetween, "intermediate (grey) colours seen during the switch").toEqual([]);
+  });
+
   test("lands on dark, even for visitors who saved light before the default changed", async ({ page }) => {
     await page.addInitScript(() => window.localStorage.setItem("aa-theme", "light"));
     await page.goto("/");
