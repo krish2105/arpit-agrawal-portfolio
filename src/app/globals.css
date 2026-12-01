@@ -285,6 +285,40 @@ html.lenis body {
   opacity: 0;
 }
 
+/* Desktop poster geometry: the same free-stage fit as core-scene.ts, in CSS.
+   --u is the size in px of one emblem unit (disc 2.64u, rings 4.4u, core 1.37u). */
+@media (min-width: 1024px) {
+  .emblem-poster {
+    --shell: min(100vw, 82rem);
+    --pad: clamp(1rem, 0.4rem + 2.6vw, 2.5rem);
+    --col-right: calc((100vw - var(--shell)) / 2 + var(--pad) + 0.58 * (var(--shell) - 2 * var(--pad)));
+    --free-left: calc(var(--col-right) + 32px);
+    --free-right: calc(100vw - max(24px, 2.5vw));
+    --cx: calc((var(--free-left) + var(--free-right)) / 2);
+    --u: min(
+      calc((var(--free-right) - var(--free-left)) * 0.92 / 4.9),
+      calc(100vh * 0.74 / 3.6),
+      calc(0.92 * min(100vh / 6.2, 100vw / 9.5))
+    );
+  }
+  .emblem-poster .emblem-part {
+    left: var(--cx);
+    top: 50vh;
+  }
+  .emblem-poster .emblem-disc {
+    width: calc(2.64 * var(--u));
+    height: calc(2.64 * var(--u));
+  }
+  .emblem-poster .emblem-rings {
+    width: calc(4.4 * var(--u));
+    height: calc(4.4 * var(--u));
+  }
+  .emblem-poster .emblem-core {
+    width: calc(1.37 * var(--u));
+    height: calc(1.37 * var(--u));
+  }
+}
+
 @keyframes scroll-cue {
   0% {
     transform: scaleY(0);

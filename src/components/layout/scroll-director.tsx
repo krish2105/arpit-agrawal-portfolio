@@ -132,6 +132,10 @@ export function ScrollDirector() {
       const stage = document.querySelector<HTMLElement>(`[data-section="${current}"] [data-stage]`);
       const stageRect = stage && stage.offsetParent !== null ? stage.getBoundingClientRect() : null;
       const vw = window.innerWidth;
+      const column =
+        document.querySelector<HTMLElement>(`[data-section="${current}"] [data-content-column]`) ??
+        document.querySelector<HTMLElement>("[data-content-column]");
+      const columnRight = column ? column.getBoundingClientRect().right : vw * 0.6;
 
       sceneStore.set({
         section: current,
@@ -142,6 +146,8 @@ export function ScrollDirector() {
         stageX: stageRect ? (stageRect.left + stageRect.width / 2) / vw - 0.5 : 0,
         stageY: stageRect ? 0.5 - (stageRect.top + stageRect.height / 2) / vh : 0,
         stageH: stageRect ? stageRect.height / vh : 0,
+        freeLeft: Math.min(0.9, (columnRight + 32) / vw),
+        freeRight: (vw - Math.max(24, vw * 0.025)) / vw,
       });
     };
 

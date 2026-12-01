@@ -1,7 +1,8 @@
 /**
  * Static vector version of the hero emblem (lime disc, orbit rings, faceted core). It is the
- * poster while the WebGL scene loads and the hero visual when WebGL is unavailable. Positions
- * mirror EMBLEM and the hero layout in core-scene.ts so the hand-over is a cross-fade.
+ * poster while the WebGL scene loads and the hero visual when WebGL is unavailable. On desktop
+ * its geometry comes from the .emblem-poster CSS (globals.css), which mirrors the free-stage
+ * fitting in core-scene.ts, so the hand-over to WebGL is a cross-fade rather than a jump.
  */
 export function EmblemPoster() {
   const hex = Array.from({ length: 6 }, (_, i) => {
@@ -10,11 +11,12 @@ export function EmblemPoster() {
   });
   const outline = hex.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
   return (
-    <div aria-hidden="true" className="core-fallback pointer-events-none absolute inset-0" data-testid="core-fallback">
-      <div className="absolute top-[28.5svh] left-1/2 size-[26.4svh] -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime lg:top-1/2 lg:left-[70.5%] lg:size-[39vh]" />
+    <div aria-hidden="true" className="core-fallback emblem-poster pointer-events-none absolute inset-0" data-testid="core-fallback">
+      <div className="emblem-part emblem-disc absolute top-[28.5svh] left-1/2 size-[26.4svh] -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime"
+        data-testid="emblem-disc" />
       <svg
         viewBox="-100 -100 200 200"
-        className="absolute top-[28.5svh] left-1/2 h-[44svh] w-[44svh] -translate-x-1/2 -translate-y-1/2 overflow-visible lg:top-1/2 lg:left-[70.5%] lg:h-[65vh] lg:w-[65vh]"
+        className="emblem-part emblem-rings absolute top-[28.5svh] left-1/2 h-[44svh] w-[44svh] -translate-x-1/2 -translate-y-1/2 overflow-visible"
       >
         <g fill="none" stroke="var(--ink)" strokeOpacity="0.35">
           <ellipse rx="84" ry="30" vectorEffect="non-scaling-stroke" />
@@ -23,7 +25,7 @@ export function EmblemPoster() {
       </svg>
       <svg
         viewBox="-100 -100 200 200"
-        className="absolute top-[28.5svh] left-1/2 size-[12.6svh] -translate-x-1/2 -translate-y-1/2 lg:top-1/2 lg:left-[70.5%] lg:size-[18.6vh]"
+        className="emblem-part emblem-core absolute top-[28.5svh] left-1/2 size-[13.7svh] -translate-x-1/2 -translate-y-1/2"
       >
         <polygon points={outline} fill="var(--surface-2)" stroke="var(--ink)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
         <g stroke="var(--ink)" strokeOpacity="0.45">

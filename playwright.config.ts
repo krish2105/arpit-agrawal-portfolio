@@ -24,14 +24,15 @@ export default defineConfig({
     : {
         command: `npm run start -- -p ${PORT}`,
         url: `http://localhost:${PORT}`,
-        reuseExistingServer: !process.env.CI,
+        // Never reuse: a stale server from an older build silently invalidates every result.
+        reuseExistingServer: false,
         timeout: 120_000,
       },
   projects: [
     // Main suite: Chrome desktop + Android, Safari (WebKit) desktop + iPhone.
     {
       name: "desktop",
-      testMatch: /(portfolio|visual)\.spec\.ts/,
+      testMatch: /(portfolio|visual|desktop-layout)\.spec\.ts/,
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, ...chromeChannel },
     },
     {
@@ -41,7 +42,7 @@ export default defineConfig({
     },
     {
       name: "desktop-safari",
-      testMatch: /portfolio\.spec\.ts/,
+      testMatch: /(portfolio|desktop-layout)\.spec\.ts/,
       use: { ...devices["Desktop Safari"], viewport: { width: 1440, height: 900 } },
     },
     {

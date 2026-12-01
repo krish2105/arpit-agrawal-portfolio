@@ -72,6 +72,27 @@ const COMPACT: Record<SceneSection, Layout> = {
   contact: { x: 0.3, y: 0.34, scale: 0.4, opacity: 0, ...HIDDEN },
 };
 
+/**
+ * Width and height of each form in its own units (rotation and sway included), used on desktop
+ * to fit the form inside the free stage beside the text column.
+ */
+const DIMS: Record<FormName, readonly [number, number]> = {
+  halo: [4.9, 3.6], // hero emblem: rings 4.4 wide, disc 2.64 tall (+ ring tilt)
+  orbits: [4.9, 3.4],
+  portrait: [3.0, 3.8],
+  helix: [2.0, 4.7],
+  gear: [4.5, 3.1],
+  cards: [3.9, 2.8],
+  knot: [3.7, 3.7],
+  constellation: [5.0, 4.3],
+  tiers: [3.6, 3.4],
+  ball: [3.0, 3.0],
+  cube: [3.3, 3.3],
+  star: [3.3, 3.2],
+  plane: [3.8, 2.7],
+  point: [2.7, 2.0],
+};
+
 /** Approximate on-screen height of each form (world units), used to fit a DOM stage. */
 const EXTENT: Partial<Record<FormName, number>> = {
   halo: 4.4,
@@ -310,7 +331,9 @@ export class CoreScene {
     // Hero emblem: lime disc and a thin outline ring behind the core.
     const discGeometry = new THREE.CircleGeometry(EMBLEM.discRadius, 96);
     const disc = new THREE.Mesh(discGeometry, this.discMaterial);
-    disc.position.set(0, 0, -0.9);
+    // Same plane as the core (not behind it): perspective would otherwise pull the disc towards
+    // the screen centre, leaving the core off-centre on it and out of line with the CSS poster.
+    disc.position.set(0, 0, -0.02);
     disc.renderOrder = 0;
     const discRingPoints: THREE.Vector3[] = [];
     for (let i = 0; i <= 128; i++) {
@@ -445,12 +468,22 @@ export class CoreScene {
     const snap = reduced || !this.started;
     const step = (current: number, goal: number, rate: number) => (snap ? goal : damp(current, goal, rate, dt));
 
-    // Placement: a DOM stage (small screens) wins over the fixed layout.
+    // Placement. Small screens: a DOM stage wins over the fixed layout. Desktop: centre the form in
+    // the free stage right of the text column and scale it to fit that stage's width and height.
     const staged = compact && state.hasStage;
     const baseScale = Math.min(viewport.height / 6.2, compact ? viewport.width / 4.6 : viewport.width / 9.5);
-    const goalX = staged ? state.stageX * viewport.width : layout.x * viewport.width;
+    let goalX = layout.x * viewport.width;
     const goalY = staged ? state.stageY * viewport.height : layout.y * viewport.height;
-    const goalScale = staged ? (state.stageH * viewport.height) / (EXTENT[form] ?? 4.4) : layout.scale * baseScale;
+    let goalScale = layout.scale * baseScale;
+    if (staged) {
+      goalX = state.stageX * viewport.width;
+      goalScale = (state.stageH * viewport.height) / (EXTENT[form] ?? 4.4);
+    } else if (!compact && state.freeRight - state.freeLeft > 0.15) {
+      const [formWidth, formHeight] = DIMS[form];
+      const freeWidth = (state.freeRight - state.freeLeft) * viewport.width;
+      goalX = ((state.freeLeft + state.freeRight) / 2 - 0.5) * viewport.width;
+      goalScale = Math.min((freeWidth * 0.92) / formWidth, (viewport.height * 0.74) / formHeight, goalScale);
+    }
     const follow = staged ? 16 : 2.4;
     // Phones/tablets, text-only section: fade out where it is instead of gliding to a corner.
     const fadingAway = compact && !staged && layout.opacity === 0;

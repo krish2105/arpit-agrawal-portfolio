@@ -5,3 +5,5 @@ claude_code_3d_portfolio_master_prompt*.md
 .env*
 test-results
 playwright-report
+.next
+.next.nosync

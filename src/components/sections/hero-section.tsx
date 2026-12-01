@@ -41,7 +41,7 @@ export function HeroSection() {
       <EmblemPoster />
 
       <div className="shell relative">
-        <div className="lg:w-[58%]">
+        <div className="lg:w-[58%]" data-content-column>
           <p className="eyebrow fade-up" style={{ "--d": "60ms" } as CSSProperties}>
             <span className="size-2 rounded-[2px] bg-lime ring-1 ring-line" aria-hidden />
             AI · Data · Software

@@ -13,8 +13,10 @@
 # testing
 /coverage
 
-# next.js
+# next.js (.next is a symlink to .next.nosync so iCloud Desktop sync leaves builds alone)
+/.next
 /.next/
+/.next.nosync/
 /out/
 
 # production

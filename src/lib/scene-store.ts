@@ -35,6 +35,12 @@ export type SceneState = {
   stageX: number;
   stageY: number;
   stageH: number;
+  /**
+   * Desktop: the free stage between the active section's text column and the right edge of the
+   * viewport, as fractions of the viewport width. Forms are centred in it and scaled to fit.
+   */
+  freeLeft: number;
+  freeRight: number;
 };
 
 type Listener = (state: SceneState) => void;
@@ -52,6 +58,8 @@ const state: SceneState = {
   stageX: 0,
   stageY: 0,
   stageH: 0,
+  freeLeft: 0.6,
+  freeRight: 0.975,
 };
 
 const listeners = new Set<Listener>();

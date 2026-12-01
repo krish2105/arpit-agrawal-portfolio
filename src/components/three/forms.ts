@@ -461,8 +461,24 @@ const builders: Record<ProceduralForm, (n: number, rand: Rand) => number[]> = {
 /** Forms whose point order must stay aligned with particle index (cluster membership). */
 const ORDERED: ProceduralForm[] = ["constellation", "tiers", "orbits"];
 
+/** Forms whose raw build is off-centre horizontally; re-centred so desktop fitting is symmetric. */
+const RECENTRE: ProceduralForm[] = ["gear", "cards"];
+
+function recentreX(points: number[]): number[] {
+  let min = Infinity;
+  let max = -Infinity;
+  for (let i = 0; i < points.length; i += 3) {
+    min = Math.min(min, points[i]);
+    max = Math.max(max, points[i]);
+  }
+  const shift = (min + max) / 2;
+  for (let i = 0; i < points.length; i += 3) points[i] -= shift;
+  return points;
+}
+
 export function buildForm(name: ProceduralForm, n: number): Float32Array {
   const rand = seeded(name.split("").reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 7));
-  const raw = builders[name](n, rand);
+  const built = builders[name](n, rand);
+  const raw = RECENTRE.includes(name) ? recentreX(built) : built;
   return fit(ORDERED.includes(name) ? raw : shuffled(raw, rand), n, rand);
 }

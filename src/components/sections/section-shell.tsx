@@ -22,7 +22,9 @@ export function SectionShell({ id, scene, children, className }: Props) {
       className={cn("relative z-10 py-24 md:py-32 lg:py-40", className)}
     >
       <div className="shell">
-        <div className="lg:w-[60%] xl:w-[58%]">{children}</div>
+        <div className="lg:w-[60%] xl:w-[58%]" data-content-column>
+          {children}
+        </div>
       </div>
     </section>
   );
