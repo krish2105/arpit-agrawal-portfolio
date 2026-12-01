@@ -183,14 +183,23 @@ test.describe("home page", () => {
     await expect(page.getByTestId("beyond-ball")).toHaveAttribute("aria-pressed", "false");
   });
 
+  test("lands on dark, even for visitors who saved light before the default changed", async ({ page }) => {
+    await page.addInitScript(() => window.localStorage.setItem("aa-theme", "light"));
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(background).toBe("rgb(10, 11, 13)");
+  });
+
   test("theme toggle switches and persists", async ({ page }) => {
     await page.goto("/");
     const html = page.locator("html");
-    await expect(html).toHaveAttribute("data-theme", "light");
+    // Dark is the default landing theme.
+    await expect(html).toHaveAttribute("data-theme", "dark");
     await page.getByTestId("theme-toggle").click();
-    await expect(html).toHaveAttribute("data-theme", "dark");
+    await expect(html).toHaveAttribute("data-theme", "light");
     await page.reload();
-    await expect(html).toHaveAttribute("data-theme", "dark");
+    await expect(html).toHaveAttribute("data-theme", "light");
   });
 });
 
@@ -227,7 +236,7 @@ test.describe("accessibility (axe)", () => {
     ["case study", "/work/partproof", "light"],
   ] as const) {
     test(`${label} has no serious or critical violations`, async ({ page }) => {
-      await page.addInitScript((t) => window.localStorage.setItem("aa-theme", t), theme);
+      await page.addInitScript((t) => window.localStorage.setItem("aa-theme-v2", t), theme);
       await page.addInitScript(() => window.localStorage.setItem("aa-motion", "reduce"));
       await page.goto(path);
       await page.waitForTimeout(400);

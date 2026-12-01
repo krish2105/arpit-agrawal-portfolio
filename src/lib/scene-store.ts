@@ -46,7 +46,7 @@ const state: SceneState = {
   beyond: "ball",
   pageProgress: 0,
   heroExit: 0,
-  theme: "light",
+  theme: "dark",
   reducedMotion: false,
   hasStage: false,
   stageX: 0,

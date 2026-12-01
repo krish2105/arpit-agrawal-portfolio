@@ -52,17 +52,15 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f6f1" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0b0d" },
-  ],
+  // Dark is the default theme, so the browser chrome matches it.
+  themeColor: "#0a0b0d",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"
-      data-theme="light"
+      data-theme="dark"
       data-motion="full"
       suppressHydrationWarning
       className={`${display.variable} ${sans.variable} ${mono.variable} antialiased`}

@@ -8,7 +8,7 @@ accessibility, performance and testing. This file records the decisions that ref
 
 | Area | Decision |
 | --- | --- |
-| Theme | Light and dark, **light by default**. A toggle in the header is stored in `localStorage`. |
+| Theme | Light and dark, **dark by default** (changed from light on 2026-12-02 at the owner's request). A toggle in the header is stored in `localStorage`. |
 | Palette | The "lime pair". Light theme "Highlighter": paper `#F6F6F1`, ink `#111214`, muted `#5A5E66`, lime `#D2FF3D` used as a highlighter behind ink text, violet `#6A5CFF` used sparingly. Dark theme "Graphite lime": `#0A0B0D`, ink `#E8E6E1`, muted `#8A8F97`, lime `#C6F432`, violet `#8B7CFF`. |
 | Type | Bricolage Grotesque for display, Geist for body, Geist Mono for labels and data. All loaded with `next/font`. |
 | Hero | Editorial layout: a large headline on the left; on the right, an emblem: a modest faceted core on a lime disc, with orbit rings passing in front of and behind it. (Revised 2026-12-02: the original large core and its callouts were "too big"; a cut-out photo was tried in their place and then removed at the owner's request.) |

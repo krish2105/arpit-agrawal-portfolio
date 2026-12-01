@@ -10,8 +10,10 @@ form per project, a skills constellation, three education tiers, achievement sha
 a single point at Contact. Every word of content is semantic HTML; the 3D is decoration and
 progressive enhancement.
 
-- **Light theme by default** ("Highlighter": paper, ink and lime used as a marker), with a dark
-  theme ("Graphite lime") toggle in the header. The choice persists.
+- **Dark theme by default** ("Graphite lime"), with a light theme ("Highlighter": paper, ink and
+  lime used as a marker) toggle in the header. The choice persists (`aa-theme-v2` in
+  `localStorage`; the key was versioned when the default switched to dark, so earlier saved
+  choices were reset once).
 - **Content-first**: all text renders server-side; the 3D bundle loads after the browser is idle.
 - **Accessible**: skip link, landmarks, keyboard-operable controls, visible focus, a
   reduced-motion toggle, and a non-WebGL fallback.

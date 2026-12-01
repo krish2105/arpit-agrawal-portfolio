@@ -15,7 +15,7 @@ function subscribe(onChange: () => void) {
 
 /** Theme and motion preference, read from <html data-*> (set before paint by the head script). */
 export function useTheme(): Theme {
-  return useSyncExternalStore(subscribe, readTheme, () => "light");
+  return useSyncExternalStore(subscribe, readTheme, () => "dark");
 }
 
 export function useMotionPref(): MotionPref {

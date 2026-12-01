@@ -1,14 +1,15 @@
 export type Theme = "light" | "dark";
 export type MotionPref = "full" | "reduce";
 
-export const THEME_KEY = "aa-theme";
+/** Versioned key: bumping it resets saved choices once (v2 = dark became the default). */
+export const THEME_KEY = "aa-theme-v2";
 export const MOTION_KEY = "aa-motion";
 
 /**
  * Runs in <head> before first paint so the page never flashes the wrong theme.
- * Light is the default theme; motion follows the OS unless the visitor chose otherwise.
+ * Dark is the default theme; motion follows the OS unless the visitor chose otherwise.
  */
-export const preferencesScript = `(function(){try{var d=document.documentElement;var t=localStorage.getItem("${THEME_KEY}");d.dataset.theme=t==="dark"?"dark":"light";var m=localStorage.getItem("${MOTION_KEY}");var os=window.matchMedia("(prefers-reduced-motion: reduce)").matches;d.dataset.motion=m==="reduce"||(m!=="full"&&os)?"reduce":"full";}catch(e){}})();`;
+export const preferencesScript = `(function(){try{var d=document.documentElement;var t=localStorage.getItem("${THEME_KEY}");d.dataset.theme=t==="light"?"light":"dark";var m=localStorage.getItem("${MOTION_KEY}");var os=window.matchMedia("(prefers-reduced-motion: reduce)").matches;d.dataset.motion=m==="reduce"||(m!=="full"&&os)?"reduce":"full";}catch(e){}})();`;
 
 function safeGet(key: string): string | null {
   try {
@@ -27,7 +28,7 @@ function safeSet(key: string, value: string) {
 }
 
 export function readTheme(): Theme {
-  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
 }
 
 export function writeTheme(theme: Theme) {

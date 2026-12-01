@@ -22,7 +22,7 @@ for (const theme of ["light", "dark"] as const) {
     test(`${theme} ${size.name}`, async ({ page }) => {
       mkdirSync(OUT, { recursive: true });
       await page.setViewportSize({ width: size.width, height: size.height });
-      await page.addInitScript((t) => window.localStorage.setItem("aa-theme", t), theme);
+      await page.addInitScript((t) => window.localStorage.setItem("aa-theme-v2", t), theme);
       await page.goto("/");
       await page.waitForTimeout(2500);
       await page.screenshot({ path: join(OUT, `${theme}-${size.name}-hero.png`) });
