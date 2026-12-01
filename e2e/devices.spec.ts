@@ -109,5 +109,28 @@ test("3D renders, aligned to its stage, no overflow", async ({ page }, testInfo)
       expect(stats.cx, `${label}: in the right-hand stage`).toBeGreaterThan(page.viewportSize()!.width * 0.55);
     }
   }
+  // Text-only sections on phones/tablets: the scene fades out so nothing sits behind the copy.
+  if ((page.viewportSize()?.width ?? 1440) < 1024) {
+    for (const id of ["experience", "work", "education", "contact"]) {
+      await page.evaluate((target) => document.getElementById(target)!.scrollIntoView({ block: "start" }), id);
+      await page.waitForTimeout(2200);
+      const drawn = await page.evaluate(() => {
+        const gl = document.querySelector<HTMLCanvasElement>("[data-testid=scene-layer] canvas")!;
+        const copy = document.createElement("canvas");
+        copy.width = gl.width;
+        copy.height = gl.height;
+        const ctx = copy.getContext("2d", { willReadFrequently: true })!;
+        ctx.drawImage(gl, 0, 0);
+        const data = ctx.getImageData(0, 0, copy.width, copy.height).data;
+        let count = 0;
+        for (let i = 3; i < data.length; i += 16) if (data[i] > 40) count++;
+        return count;
+      });
+      if (process.env.DEVICE_SHOTS) {
+        await page.screenshot({ path: `${process.env.DEVICE_SHOTS}/${name.replace(/\W+/g, "-")}-${id}.png` });
+      }
+      expect(drawn, `${name} · ${id}: no 3D behind text`).toBeLessThan(40);
+    }
+  }
   expect(errors, errors.join("\n")).toEqual([]);
 });

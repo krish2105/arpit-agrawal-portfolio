@@ -57,18 +57,19 @@ const DESKTOP: Record<SceneSection, Layout> = {
 };
 
 /**
- * Phones and tablets: sections with a DOM [data-stage] get the form attached to that stage;
- * the rest show a small, faint ambient form in the top corner so it never competes with text.
+ * Phones and tablets: the 3D only appears where the layout reserves a slot for it. Sections with
+ * a DOM [data-stage] (hero, About, Toolkit, Beyond code) get the form attached to that stage;
+ * text-only sections fade the scene out completely so nothing ever sits behind the copy.
  */
 const COMPACT: Record<SceneSection, Layout> = {
   hero: { x: 0, y: 0.215, scale: 0.6, opacity: 0.5, ...HERO },
-  about: { x: 0.3, y: 0.34, scale: 0.34, opacity: 0.28, ...HIDDEN },
-  experience: { x: 0.3, y: 0.34, scale: 0.32, opacity: 0.26, ...HIDDEN },
-  work: { x: 0.3, y: 0.34, scale: 0.32, opacity: 0.26, ...HIDDEN },
-  toolkit: { x: 0.3, y: 0.34, scale: 0.32, opacity: 0.28, ...HIDDEN },
-  education: { x: 0.3, y: 0.34, scale: 0.32, opacity: 0.26, ...HIDDEN },
-  beyond: { x: 0.3, y: 0.34, scale: 0.34, opacity: 0.3, ...HIDDEN },
-  contact: { x: 0.3, y: 0.34, scale: 0.4, opacity: 0.35, ...HIDDEN },
+  about: { x: 0.3, y: 0.34, scale: 0.34, opacity: 0, ...HIDDEN },
+  experience: { x: 0.3, y: 0.34, scale: 0.32, opacity: 0, ...HIDDEN },
+  work: { x: 0.3, y: 0.34, scale: 0.32, opacity: 0, ...HIDDEN },
+  toolkit: { x: 0.3, y: 0.34, scale: 0.32, opacity: 0, ...HIDDEN },
+  education: { x: 0.3, y: 0.34, scale: 0.32, opacity: 0, ...HIDDEN },
+  beyond: { x: 0.3, y: 0.34, scale: 0.34, opacity: 0, ...HIDDEN },
+  contact: { x: 0.3, y: 0.34, scale: 0.4, opacity: 0, ...HIDDEN },
 };
 
 /** Approximate on-screen height of each form (world units), used to fit a DOM stage. */

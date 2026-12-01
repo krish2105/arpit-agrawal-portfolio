@@ -106,7 +106,8 @@ test.describe("home page", () => {
     for (const project of PROJECTS) {
       await page.goto("/");
       await page.getByRole("link", { name: `View case study: ${project.title}` }).click();
-      await expect(page).toHaveURL(new RegExp(`/work/${project.slug}$`));
+      // Generous timeout: under heavy parallel WebGL load, WebKit navigations can take >5s.
+      await expect(page).toHaveURL(new RegExp(`/work/${project.slug}$`), { timeout: 15_000 });
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(project.title);
       for (const heading of ["What it is", "Why it was worth solving", "Key decisions", "What I did", "What it taught me"]) {
         await expect(page.getByRole("heading", { level: 2, name: heading })).toBeAttached();
