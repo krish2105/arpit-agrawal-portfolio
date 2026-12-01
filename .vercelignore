@@ -1,0 +1,7 @@
+# Never upload local-only or private working files to Vercel (CLI deploys upload the folder).
+Resume_updated.pdf
+claude_code_3d_portfolio_master_prompt*.md
+.claude
+.env*
+test-results
+playwright-report
